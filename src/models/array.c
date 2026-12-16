@@ -19,7 +19,7 @@ void array_add(Array* array, void* item) {
         array->items = malloc(array->itemSize);
     } else {
         ++array->size;
-        Array* tmp = realloc(array->items, array->size * array->itemSize);
+        void** tmp = realloc(array->items, array->size * array->itemSize);
         if (NULL == tmp) {
             DEBUG_PRINT("No memory available!\n");
             exit(1);
@@ -63,14 +63,11 @@ Array* array_create(int itemSize) {
     return array;
 }
 
-void* array_delete(Array* array) {
+void array_delete(Array* array) {
     if (NULL == array) {
         return;
     }
     if (NULL != array->items) {
-        for (int index = 0; index < array->size; ++index) {
-            free(array->items[index]);
-        }
         free(array->items);
     }
     free(array);
