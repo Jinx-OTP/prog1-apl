@@ -5,6 +5,7 @@
 
 typedef struct Player {
     int id;
+    int clubID;
     char* firstName;
     char* lastName;
     Array* games;

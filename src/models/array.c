@@ -6,7 +6,6 @@
 
 typedef struct Array {
     int size;
-    int itemSize;
     void** items;
 } Array;
 
@@ -16,10 +15,10 @@ void array_add(Array* array, void* item) {
     }
     if (NULL == array->items) {
         array->size = 1;
-        array->items = malloc(array->itemSize);
+        array->items = malloc(sizeof(void*));
     } else {
         ++array->size;
-        void** tmp = realloc(array->items, array->size * array->itemSize);
+        void** tmp = realloc(array->items, array->size * sizeof(void*));
         if (NULL == tmp) {
             DEBUG_PRINT("No memory available!\n");
             exit(1);
@@ -39,7 +38,7 @@ void array_remove(Array* array, int index) {
     }
     --array->size;
     // no null check necessary due to array being shortened
-    array->items = realloc(array->items, array->size * array->itemSize);
+    array->items = realloc(array->items, array->size * sizeof(void*));
 }
 
 void* array_get(Array* array, int index) {
@@ -54,12 +53,8 @@ void* array_get(Array* array, int index) {
     return array->items[index];
 }
 
-Array* array_create(int itemSize) {
-    if (0 >= itemSize) {
-        fprintf(stderr, "Cannot create array which items have 0 or less bytes!\n");
-    }
-    Array* array = calloc(1, itemSize);
-    array->itemSize = itemSize;
+Array* array_create() {
+    Array* array = calloc(1, sizeof(Array));
     return array;
 }
 
