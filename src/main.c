@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "data-access/data-access.h"
 #include "models/context.h"
@@ -14,6 +15,7 @@ int main() {
 
     Context context;
     context.screenType = MAIN_SCREEN;
+    context.screenSelection = calloc(1, sizeof(ScreenSelection));
     context.data = NULL;
     loadAllData(&context);
     

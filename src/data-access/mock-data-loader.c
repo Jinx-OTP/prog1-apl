@@ -12,6 +12,7 @@
 #include "../models/data.h"
 #include "../models/game.h"
 #include "../models/match.h"
+#include "../models/player.h"
 
 static void createMockTeams(Context* context);
 static Team* createMockTeam(int id, int* gameIDs, int gameNumber, char* name);
@@ -31,12 +32,14 @@ static Match* generateDoubleMatchResult(Context* context, Game* game, int id, Do
         DoublePlayers* guestPlayers);
 static Array* generateSets();
 static void generateMockPlayers(Context* context);
+static bool alreadyFound(Array* array, int toFind);
 
 void loadMockData(Context* context) {
     context->data = malloc(sizeof(Data));
     createMockTeams(context);
     createMockGames(context);
     createMockMatches(context);
+    generateMockPlayers(context);
 }
 
 static void createMockTeams(Context* context) {
@@ -45,22 +48,22 @@ static void createMockTeams(Context* context) {
 
     int team1GameIDs[] = {1, 2, 3};
     int team1GameNumber = sizeof(team1GameIDs) / sizeof(int);
-    Team* team1 = createMockTeam(23, team1GameIDs, team1GameNumber, "Team 1");
+    Team* team1 = createMockTeam(1, team1GameIDs, team1GameNumber, "Team 1");
     array_add(data->teams, team1);
 
     int team2GameIDs[] = {1, 4, 5};
     int team2GameNumber = sizeof(team2GameIDs) / sizeof(int);
-    Team* team2 = createMockTeam(21, team2GameIDs, team2GameNumber, "Team 2");
+    Team* team2 = createMockTeam(2, team2GameIDs, team2GameNumber, "Team 2");
     array_add(data->teams, team2);
 
     int team3GameIDs[] = {2, 4, 6};
     int team3GameNumber = sizeof(team3GameIDs) / sizeof(int);
-    Team* team3 = createMockTeam(19, team3GameIDs, team3GameNumber, "Team 3");
+    Team* team3 = createMockTeam(3, team3GameIDs, team3GameNumber, "Team 3");
     array_add(data->teams, team3);
 
     int team4GameIDs[] = {3, 5, 6};
     int team4GameNumber = sizeof(team4GameIDs) / sizeof(int);
-    Team* team4 = createMockTeam(24, team4GameIDs, team4GameNumber, "Team 4");
+    Team* team4 = createMockTeam(4, team4GameIDs, team4GameNumber, "Team 4");
     array_add(data->teams, team4);
 }
 
@@ -120,7 +123,7 @@ static void createMockGames(Context* context) {
     gameID = 3;
     homeTeamID = 1;
     guestTeamID = 4;
-    timeString = "2026/02/05 18:30";
+    timeString = "2027/02/05 18:30";
     location = "Knobisthan";
     int emptyArray[] = {};
     game = createMockGame(gameID, homeTeamID, guestTeamID, timeString, location, 
@@ -131,16 +134,16 @@ static void createMockGames(Context* context) {
     gameID = 4;
     homeTeamID = 2;
     guestTeamID = 3;
-    timeString = "2026/12/24 19:00";
+    timeString = "2027/01/31 19:00";
     location = "Turnhalle 88. OS";
     game = createMockGame(gameID, homeTeamID, guestTeamID, timeString, location, 
             emptyArray, 0, emptyArray, 0, emptyArray, 0);
     array_add(games, game);
 
     // game five (Team 2 : Team 4)
-    gameID = 2;
-    homeTeamID = 3;
-    guestTeamID = 1;
+    gameID = 5;
+    homeTeamID = 2;
+    guestTeamID = 4;
     timeString = "2026/11/06 19:00";
     location = "Turnhalle 42. GS";
     for (int i = 0; i < 15; ++i) {
@@ -155,10 +158,10 @@ static void createMockGames(Context* context) {
     array_add(games, game);
 
     // game six (Team 3 : Team 4) lies in the future
-    gameID = 4;
-    homeTeamID = 2;
+    gameID = 6;
+    homeTeamID = 4;
     guestTeamID = 3;
-    timeString = "2026/12/24 19:00";
+    timeString = "2027/02/01 19:00";
     location = "Turnhalle 88. OS";
     game = createMockGame(gameID, homeTeamID, guestTeamID, timeString, location, 
             emptyArray, 0, emptyArray, 0, emptyArray, 0);
@@ -172,6 +175,10 @@ static Game* createMockGame(int id, int homeTeamID, int guestTeamID, char* timeS
         int guestPlayerNumber, int* matchIDs, int matchNumber) {
     struct tm rawTime;
     strptime(timeString, "%Y/%m/%d %H:%M", &rawTime);    
+    rawTime.tm_sec = 0; // this is important because otherwise it will result in bullshit values. 
+                        // strptime only touches members of this struct that are specified in the
+                        // format string. Second is not in there therefore there are random long
+                        // values.
     time_t dateTime = mktime(&rawTime);
 
     char* persistingLocation = malloc(strlen(location));
@@ -221,7 +228,7 @@ static void createMockMatches(Context* context) {
     for (int i_game = 0; i_game < gameNumber; ++i_game) {
         Game* game = array_get(games, i_game);
         double timeDiff = difftime(currentTime, game->dateTime);
-        if (0 > timeDiff) {
+        if (currentTime > game->dateTime) {
             createMatchesOfGame(context, game);
         }
     }
@@ -367,7 +374,7 @@ static Array* generateSets() {
     while (homeSets < 3 && guestSets < 3) {
         int winnerPoints = rand() % 20;
         winnerPoints = (11 <= winnerPoints) ? winnerPoints : 11;
-        int looserPoints = (11 <= winnerPoints) ? winnerPoints - 2 : rand() % 10;
+        int looserPoints = (11 < winnerPoints) ? winnerPoints - 2 : rand() % 10;
         bool hasHomeTeamWon = rand() % 2;
 
         MatchSet* set = malloc(sizeof(MatchSet));
@@ -383,4 +390,83 @@ static Array* generateSets() {
         array_add(sets, set);
     }
     return sets;
+}
+
+static void generateMockPlayers(Context* context) {
+    context->data->players = array_create();
+    
+    char* firstNames[] = {"Peter", "Petra", "Karl Heinz", "Zwieback", "Backstein", "Nach", "Lululu"};
+    int numberFirstNames = sizeof(firstNames) / sizeof(char*);
+
+    Array* persistingFirstNames = array_create();
+    for (int i_firstNames = 0; i_firstNames < numberFirstNames; ++i_firstNames) {
+        char* current = firstNames[i_firstNames];
+        char* persist = malloc(strlen(current));
+        strcpy(persist, current);
+        array_add(persistingFirstNames, persist);
+    }
+
+    char* lastNames[] = {"Soßenbäcker", "Dosenöffner", "Maggisthan", "Hustensaft", 
+            "Hausschuh", "nach Hause"};
+    int numberLastNames = sizeof(lastNames) / sizeof(char*);
+    Array* persistingLastNames = array_create();
+    for (int i_lastNames = 0; i_lastNames < numberLastNames; ++i_lastNames) {
+        char* current = lastNames[i_lastNames];
+        char* persist = malloc(strlen(current));
+        strcpy(persist, current);
+        array_add(persistingLastNames, persist);
+    }
+
+    // get all unique player ids out of every existing match
+    Array* matches = context->data->matches;
+    Array* existingIDs = array_create();
+    int numberOfMatches = array_size(matches);
+    for (int i_match = 0; i_match < numberOfMatches; ++i_match) {
+        Match* match = array_get(matches, i_match);
+        int toCheck[4];
+        int amount = 0;
+        if (SINGLE == match->type) {
+            toCheck[amount++] = match->home.playerId;
+            toCheck[amount++] = match->guest.playerId;
+        } else if (DOUBLE == match->type) {
+            toCheck[amount++] = match->home.doublePlayers->playerOneID;
+            toCheck[amount++] = match->home.doublePlayers->playerTwoID;
+            toCheck[amount++] = match->guest.doublePlayers->playerOneID;
+            toCheck[amount++] = match->guest.doublePlayers->playerTwoID;
+        }
+        for (int i_toCheck = 0; i_toCheck < amount; ++i_toCheck) {
+            int id = toCheck[i_toCheck];
+            if (!alreadyFound(existingIDs, id)) {
+                int* persistingID = malloc(sizeof(int));
+                *persistingID = id;
+                array_add(existingIDs, persistingID);
+            }
+        }
+    }
+
+    // create players
+    int numberOfPlayers = array_size(existingIDs);
+    for (int i_player = 0; i_player < numberOfPlayers; ++i_player) {
+        int* id = array_get(existingIDs, i_player);
+        Player* player = malloc(sizeof(Player));
+        player->id = *id;
+        player->firstName = array_get(persistingFirstNames, rand() % numberFirstNames);
+        player->lastName = array_get(persistingLastNames, rand() % numberLastNames);
+        array_add(context->data->players, player);
+        free(id);
+    }
+    array_delete(existingIDs);
+    array_delete(persistingFirstNames);
+    array_delete(persistingLastNames);
+}
+
+static bool alreadyFound(Array* array, int toFind) {
+    int size = array_size(array);
+    for (int i_array = 0; i_array < size; ++i_array) {
+        int* value = array_get(array, i_array);
+        if (*value == toFind) {
+            return true;
+        }
+    }
+    return false;
 }

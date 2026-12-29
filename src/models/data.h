@@ -7,6 +7,7 @@ typedef struct Data {
     Array* teams;
     Array* games;
     Array* matches;
+    Array* players;
 } Data;
 
 #endif

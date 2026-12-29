@@ -17,7 +17,7 @@ do
 done
 
 
-includes="${includes} src/models/*.c src/data-access/*.c src/ui/*.c"
+includes="${includes} src/models/*.c src/data-access/*.c src/ui/*.c src/ui/*/*.c"
 
 if $(gcc $main_file $includes $flags -o tt-league) 
 then

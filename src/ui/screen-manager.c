@@ -6,13 +6,17 @@
 #include "../models/context.h"
 #include "../models/screen-types.h"
 #include "screen.h"
-#include "main-screen.h"
+#include "main-screen/main-screen.h"
+#include "team-screen/team-screen.h"
 
 static Screen determineScreen(Context* context) {
 
     switch (context->screenType) {
         case MAIN_SCREEN:
             return runMainScreen;
+
+        case TEAM_SCREEN:
+            return runTeamScreen;
 
         default:
             fprintf(stderr, "Invalid Screen type selected! %d not found.\n", context->screenType);
