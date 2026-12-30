@@ -48,7 +48,7 @@ static void printTableHeader() {
             "Matches", "Sets", "Games");
 }
 
-static void printTeamResults(struct TeamResults* results) {
+static void printTeamResults(TeamResults* results) {
     printf("TeamResults{gamesWon: %d, gamesLost: %d, matchesWon: %d, matchesLost: %d, setsWon: %d, \
 setsLost: %d, pointsWon: %d, pointsLost: %d}\n", results->gamesWon, results->gamesLost, 
         results->matchesWon, results->matchesLost, results->setsWon, results->setsLost, 

@@ -1,19 +1,9 @@
 #ifndef MAIN_SCREEN_LOGIC_HEADER
 #define MAIN_SCREEN_LOGIC_HEADER
 
+#include "../screen-utils.h"
 #include "../../models/context.h"
 #include "../../models/team.h"
-
-typedef struct TeamResults {
-    int pointsWon;
-    int pointsLost;
-    int setsWon;
-    int setsLost;
-    int matchesWon;
-    int matchesLost;
-    int gamesWon;
-    int gamesLost;
-} TeamResults;
 
 typedef struct TeamWithResults {
     Team* team;
