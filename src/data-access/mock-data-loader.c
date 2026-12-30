@@ -112,8 +112,8 @@ static void createMockGames(Context* context) {
         matchIDs[i] = i + 16;
     }
     for (int i = 0; i < 6; ++i) {
-        homePlayers[i] = i + 1;
-        guestPlayers[i] = i + 13;
+        homePlayers[i] = i + 13;
+        guestPlayers[i] = i + 1;
     }
     game = createMockGame(gameID, homeTeamID, guestTeamID, timeString, location, 
             homePlayers, homePlayerNumber, guestPlayers, guestPlayerNumber, matchIDs, matchNumber);

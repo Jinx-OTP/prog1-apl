@@ -3,14 +3,16 @@
 
 #include "main-screen.h"
 #include "main-screen-logic.h"
+#include "../screen-utils.h"
 #include "../../models/array.h"
 #include "../../models/context.h"
 #include "../../models/team.h"
 
 static void printTeams(Context* context);
-static void printHorizontalSeperator();
 static void printTableHeader();
 static void printInputOptions();
+
+static const int SEPERATOR_SIZE = 78;
 
 void runMainScreen(Context* context) {
     printTeams(context);
@@ -19,7 +21,7 @@ void runMainScreen(Context* context) {
 }
 
 static void printTeams(Context* context) {
-    printHorizontalSeperator();
+    printHorizontalSeperator(SEPERATOR_SIZE);
     printTableHeader();
 
     Array* orderedTeams = getOrderedTeams(context);
@@ -28,7 +30,7 @@ static void printTeams(Context* context) {
         TeamWithResults* teamWithResults = array_get(orderedTeams, i_team);
         Team* team = teamWithResults->team;
         TeamResults* results = teamWithResults->results;
-        printHorizontalSeperator();
+        printHorizontalSeperator(SEPERATOR_SIZE);
         printf("| %7d | %-20s | %5d:%-5d | %3d:%-3d | %3d:%-3d | %3d:%-3d |\n", team->id, team->name,
             results->pointsWon, results->pointsLost, results->setsWon, results->setsLost,
             results->matchesWon, results->matchesLost, results->gamesWon, results->gamesLost);
@@ -36,11 +38,7 @@ static void printTeams(Context* context) {
     }
 
     array_delete(orderedTeams);
-    printHorizontalSeperator();
-}
-
-static void printHorizontalSeperator() {
-    printf("------------------------------------------------------------------------------\n");
+    printHorizontalSeperator(SEPERATOR_SIZE);
 }
 
 static void printTableHeader() {

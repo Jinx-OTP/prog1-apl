@@ -93,3 +93,54 @@ Array* findMatchesOfGame(Context* context, Game* game) {
     }
     return result;
 }
+
+Game* findGameOfMatch(Context* context, Match* match) {
+    Array* games = context->data->games;
+    int numberOfGames = array_size(games);
+    for (int i_game = 0; i_game < numberOfGames; ++i_game) {
+        Game* game = array_get(games, i_game);
+        int numberOfMatches = array_size(game->matchIDs);
+        for (int i_match = 0; i_match < numberOfMatches; ++i_match) {
+            Match* gameMatch = array_get(game->matchIDs, i_match);
+            if (match->id == gameMatch->id) {
+                return game;
+            }
+        }
+    }
+    return NULL;
+}
+
+Array* findSingleMatchesByPlayerID(Context* context, int id) {
+    Array* matches = context->data->matches;
+    int numberOfMatches = array_size(matches);
+    Array* result = array_create();
+    for (int i_match = 0; i_match < numberOfMatches; ++i_match) {
+        Match* match = array_get(matches, i_match);
+        if (DOUBLE == match->type) {
+            continue;
+        }
+        if (id == match->home.playerId || id == match->guest.playerId) {
+            array_add(result, match);
+        }
+    }
+    return result;
+}
+
+Array* findDoubleMatchesByPlayerID(Context* context, int id) {
+    Array* matches = context->data->matches;
+    int numberOfMatches = array_size(matches);
+    Array* result = array_create();
+    for (int i_match = 0; i_match < numberOfMatches; ++i_match) {
+        Match* match = array_get(matches, i_match);
+        if (SINGLE == match->type) {
+            continue;
+        }
+        DoublePlayers* home = match->home.doublePlayers;
+        DoublePlayers* guest = match->guest.doublePlayers;
+        if (id == home->playerOneID || id == home->playerTwoID 
+                || id == guest->playerOneID || id == guest->playerTwoID) {
+            array_add(result, match);
+        }
+    }
+    return result;
+}

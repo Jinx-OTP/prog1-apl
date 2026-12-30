@@ -43,13 +43,6 @@ static void addPlayerEntry(Context* context, Array* results, int playerID);
 static PlayerWithResults* findPlayerEntry(Array* results, int playerID);
 static bool isPlayerInResults(Array* results, const int playerID);
 
-void printHorizontalSeperator(int size) {
-    for (int i = 0; i < size; ++i) {
-        printf("-");
-    }
-    printf("\n");
-}
-
 static int compareGamesByDate(const void* first, const void* second) {
     const Game* game1 = *(const Game**) first;
     const Game* game2 = *(const Game**) second;

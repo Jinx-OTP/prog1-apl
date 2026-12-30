@@ -8,6 +8,7 @@
 #include "screen.h"
 #include "main-screen/main-screen.h"
 #include "team-screen/team-screen.h"
+#include "player-screen/player-screen.h"
 
 static Screen determineScreen(Context* context) {
 
@@ -17,6 +18,9 @@ static Screen determineScreen(Context* context) {
 
         case TEAM_SCREEN:
             return runTeamScreen;
+
+        case PLAYER_SCREEN:
+            return runPlayerScreen;
 
         default:
             fprintf(stderr, "Invalid Screen type selected! %d not found.\n", context->screenType);

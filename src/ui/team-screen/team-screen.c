@@ -41,7 +41,7 @@ static void printPlayers(Context* context, int teamID);
 static void printGames(Context* context, int teamID);
 static void printOptions();
 
-const int SEPERATOR_SIZE = 89;
+static const int SEPERATOR_SIZE = 89;
 
 void runTeamScreen(Context* context) {
     validateScreenSelection(context);

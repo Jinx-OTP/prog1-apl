@@ -19,5 +19,6 @@ typedef struct TeamResults {
 void calculateGameResult(Context* context, TeamResults* result, Game* game, bool isHomeTeam);
 void calculateMatchResult(Context* context, TeamResults* result, Match* match, bool isHomeTeam);
 bool startsWith(char* start, char* string);
+void printHorizontalSeperator(int size);
 
 #endif

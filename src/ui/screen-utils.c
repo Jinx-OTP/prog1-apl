@@ -53,3 +53,10 @@ void calculateMatchResult(Context* context, TeamResults* result, Match* match, b
 bool startsWith(char* start, char* string) {
     return (0 == strncmp(start, string, strlen(start)));
 }
+
+void printHorizontalSeperator(int size) {
+    for (int i = 0; i < size; ++i) {
+        printf("-");
+    }
+    printf("\n");
+}

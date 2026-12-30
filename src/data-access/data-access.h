@@ -18,5 +18,8 @@ Team* findTeamByID(Context* context, int id);
 
 Array* findGamesByTeamID(Context* context, int teamID);
 Array* findMatchesOfGame(Context* context, Game* game);
+Game* findGameOfMatch(Context* context, Match* match);
+Array* findSingleMatchesByPlayerID(Context* context, int id);
+Array* findDoubleMatchesByPlayerID(Context* context, int id);
 
 #endif
