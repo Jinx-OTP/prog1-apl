@@ -51,7 +51,7 @@ void runTeamScreen(Context* context) {
     printPlayers(context, teamID);
     printGames(context, teamID);
     printOptions();
-    handleInput(context);
+    handleInputTeamScreen(context);
 }
 
 static void printOptions() {

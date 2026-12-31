@@ -11,6 +11,5 @@ typedef struct TeamWithResults {
 } TeamWithResults;
 
 struct Array* getOrderedTeams(Context* context);
-void handleUserInput(Context* context);
 
 #endif

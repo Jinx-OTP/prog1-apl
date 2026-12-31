@@ -75,3 +75,7 @@ int array_size(Array* array) {
     }
     return array->size;
 }
+
+void array_sort(Array* array, size_t itemSize, int (*compare)(const void*, const void*)) {
+    qsort(array->items, array->size, itemSize, compare);
+}

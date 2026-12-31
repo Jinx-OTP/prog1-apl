@@ -2,7 +2,8 @@
 #include <stdlib.h>
 
 #include "main-screen.h"
-#include "main-screen-logic.h"
+#include "representation-logic.h"
+#include "input-handler.h"
 #include "../screen-utils.h"
 #include "../../models/array.h"
 #include "../../models/context.h"
@@ -17,7 +18,7 @@ static const int SEPERATOR_SIZE = 78;
 void runMainScreen(Context* context) {
     printTeams(context);
     printInputOptions();
-    handleUserInput(context);
+    handleInputMainScreen(context);
 }
 
 static void printTeams(Context* context) {

@@ -3,6 +3,6 @@
 
 #include "../../models/context.h"
 
-void handleInput(Context* context);
+void handleInputTeamScreen(Context* context);
 
 #endif

@@ -17,7 +17,7 @@ static bool switchView(Context* context, char* input);
 static bool switchToPlayerView(Context* context, char* copy);
 static bool switchToGameView(Context* context, char* input);
 
-void handleInput(Context* context) {
+void handleInputTeamScreen(Context* context) {
     char input[128];
     bool isValidInput = false;
     do {

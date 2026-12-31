@@ -55,20 +55,7 @@ static int compareGamesByDate(const void* first, const void* second) {
 
 Array* getOrderedGames(Context* context, int teamID) {
     Array* games = findGamesByTeamID(context, teamID);
-    int numberOfGames = array_size(games);
-    Game* copy[numberOfGames];
-    for (int i_game = 0; i_game < numberOfGames; ++i_game) {
-        copy[i_game] = array_get(games, i_game);
-    }
-    array_delete(games);
-
-    qsort(copy, numberOfGames, sizeof(Game*), compareGamesByDate);
-
-    games = array_create();
-    for (int i_game = 0; i_game < numberOfGames; ++i_game) {
-        array_add(games, copy[i_game]);
-    } 
-
+    array_sort(games, sizeof(Game*), compareGamesByDate);
     return games;
 }
 
@@ -121,21 +108,7 @@ Array* getOrderedPlayers(Context* context, int teamID) {
         }
         calculatePlayerGameResults(context, results, game, teamID);
     }
-
-    int numberOfPlayers = array_size(results);
-    PlayerWithResults* copy[numberOfPlayers];
-    for (int i_entry = 0; i_entry < numberOfPlayers; ++i_entry) {
-        copy[i_entry] = array_get(results, i_entry);
-    }
-    array_delete(results);
-
-    qsort(copy, numberOfPlayers, sizeof(PlayerWithResults*), compareEntries);
-
-    results = array_create();
-    for (int i_entry = 0; i_entry < numberOfPlayers; ++i_entry) {
-        array_add(results, copy[i_entry]);
-    }
-
+    array_sort(results, sizeof(PlayerWithResults*), compareEntries);
     return results;
 }
 

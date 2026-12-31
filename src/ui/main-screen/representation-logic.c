@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <string.h>
 
-#include "main-screen-logic.h"
+#include "representation-logic.h"
 #include "../screen-utils.h"
 #include "../../debug.h"
 #include "../../data-access/data-access.h"
@@ -69,9 +69,8 @@ static int compareTeamsWithResults(const void* first, const void* second) {
 }
 
 struct Array* getOrderedTeams(Context* context) {
-
     int numberOfTeams = array_size(context->data->teams);
-    TeamWithResults* orderedTeams[numberOfTeams];
+    Array* orderedTeams = array_create();
 
     // initialization of array 
     for (int i_team = 0; i_team < numberOfTeams; ++i_team) {
@@ -80,50 +79,8 @@ struct Array* getOrderedTeams(Context* context) {
         TeamWithResults* teamWithResult = malloc(sizeof(TeamWithResults));
         teamWithResult->team = team;
         teamWithResult->results = results;
-        orderedTeams[i_team] = teamWithResult;
+        array_add(orderedTeams, teamWithResult);
     }
-
-    qsort(orderedTeams, numberOfTeams, sizeof(TeamWithResults*), compareTeamsWithResults);
-
-    Array* result = array_create();
-    for (int i_team = 0; i_team < numberOfTeams; ++i_team) {
-        array_add(result, orderedTeams[i_team]);
-    }
-    return result;
+    array_sort(orderedTeams, sizeof(TeamWithResults*), compareTeamsWithResults);
+    return orderedTeams;
 }
-
-void handleUserInput(Context* context) {
-    char inputBuffer[128];
-    bool isValidInput = false;
-    do {
-        fgets(inputBuffer, 128, stdin);
-
-        if (startsWith("exit", inputBuffer)) {
-            // TODO: save all data
-            exit(EXIT_SUCCESS);
-        } else if (startsWith("view", inputBuffer)) {
-            char idString[128];
-            for (int i_string = 5; i_string < 128; ++i_string) {
-                if ('\0' == inputBuffer[i_string]) {
-                    idString[i_string - 5] = '\0';
-                    break;
-                }
-                idString[i_string - 5] = inputBuffer[i_string];
-            }
-
-            DEBUG_PRINT("Copied string: %s\n", idString);
-
-            int teamID = atoi(idString);
-            Team* team = findTeamByID(context, teamID);
-            if (NULL == team) {
-                continue;
-            }
-
-            context->screenSelection->entityType = TEAM;
-            context->screenSelection->id = teamID;
-            context->screenType = TEAM_SCREEN;
-            isValidInput = true;
-        }
-    } while (!isValidInput);
-}
-

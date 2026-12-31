@@ -37,4 +37,9 @@ void array_delete(Array* array);
  */
 int array_size(Array* array);
 
+/**
+ * Sorting all items with qsort
+ */
+void array_sort(Array* array, size_t itemSize, int (*comparator)(const void*, const void*));
+
 #endif
